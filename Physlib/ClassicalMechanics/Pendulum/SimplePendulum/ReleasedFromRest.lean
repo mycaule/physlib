@@ -15,15 +15,14 @@ public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.SmallAngle
 This module collects what is known about the simple pendulum released from rest at an angle
 `θ₀`, across both the exact nonlinear dynamics and the small-angle approximation.
 
-For the exact equation of motion, this module begins the identification of
-`SimplePendulum.periodFormula` with the actual period of the nonlinear pendulum, the theorem
-left open by `Physlib.ClassicalMechanics.Pendulum.SimplePendulum.PeriodFormula`. The classical
-argument (Landau & Lifshitz, §11, Problem 1) starts from the energy first integral: multiplying
-the equation of motion by the angular velocity and integrating once, using energy conservation,
-gives `θ̇² = (2g/ℓ)(cos θ - cos θ₀)` along a solution released from rest at the angle `θ₀`. That
-identity follows from energy conservation and the initial data. When `|θ₀| < π`, it combines
-with continuity to show that `|θ| ≤ |θ₀|` at all times, with equality exactly when the angular
-velocity vanishes. See the module docstring of `PeriodFormula` for the remaining milestones.
+For the exact equation of motion, this module proves the energy first integral. The classical
+argument for the period of the nonlinear pendulum (Landau & Lifshitz, §11, Problem 1) starts from
+it: multiplying the equation of motion by the angular velocity and integrating once, using energy
+conservation, gives `θ̇² = (2g/ℓ)(cos θ - cos θ₀)` along a solution released from rest at the angle
+`θ₀`. That identity follows from energy conservation and the initial data. When `|θ₀| < π`, it
+combines with continuity to show that `|θ| ≤ |θ₀|` at all times, with equality exactly when the
+angular velocity vanishes. The motion itself and its period are in
+`Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Libration`.
 
 For the small-angle approximation, this module also records the linearized motion released from
 rest, the cosine `θ₀ cos (ω t)`: its identification with the small-angle trajectory of the
@@ -63,8 +62,8 @@ period.
 
 - Landau & Lifshitz, Mechanics, 3rd ed., §11, Problem 1 (the quadrature of the energy first
   integral on the descent).
-- The module `Physlib.ClassicalMechanics.Pendulum.SimplePendulum.PeriodFormula`, for the theorem
-  this quadrature is a first step towards.
+- The module `Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Libration`, for the motion in
+  closed form and its period.
 - The module `Physlib.ClassicalMechanics.Pendulum.SimplePendulum.SmallAngle`, for the small-angle
   approximation and its solution theory, of which section B is a specialization.
 

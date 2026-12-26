@@ -6,8 +6,8 @@ Authors: Michel Hua
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.PeriodFormula
 public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Solution
-public import Physlib.Mathematics.ForMathlib.Trigonometry.SinSq
 public import Physlib.Mathematics.SpecialFunctions.JacobiAmplitude
 /-!
 
@@ -26,7 +26,8 @@ substitution `sin (θ/2) = sin (θ₀/2) sin φ`; it starts at `π/2` and always
 
 This file defines the curve and proves that it is a solution of the equation of motion for all
 time, released from rest at `θ₀`. By uniqueness it is the only one, so that a statement about the
-closed form is a statement about every pendulum released from rest at `θ₀`.
+closed form is a statement about every pendulum released from rest at `θ₀`. In particular the
+phase advances by `2π` during the time `4 √(ℓ/g) K(m)`, which is therefore the period.
 
 ## ii. Key results
 
@@ -35,6 +36,8 @@ closed form is a statement about every pendulum released from rest at `θ₀`.
 - `SimplePendulum.isSolution_libration` : it solves the equation of motion for all time.
 - `SimplePendulum.IsSolution.eq_libration` : every solution released from rest at `θ₀` is this
   one.
+- `SimplePendulum.IsSolution.isLeast_period` : for `θ₀ ≠ 0` the least positive period of such a
+  solution is `SimplePendulum.periodFormula θ₀`.
 
 ## iii. Table of contents
 
@@ -46,11 +49,15 @@ closed form is a statement about every pendulum released from rest at `θ₀`.
   - C.1. Definition and initial data
   - C.2. The equation of motion
   - C.3. Uniqueness
+- D. The period
+  - D.1. The phase over a period
+  - D.2. The return to the initial angle
+  - D.3. The period of a pendulum released from rest
 
 ## iv. References
 
 * Landau & Lifshitz, Mechanics, 3rd ed., §11, Problem 1 (the substitution
-  `sin (θ/2) = sin (θ₀/2) sin φ`). [ref: landau_mechanics]
+  `sin (θ/2) = sin (θ₀/2) sin φ`, and the period). [ref: landau_mechanics]
 -/
 
 @[expose] public section
@@ -235,6 +242,107 @@ lemma IsSolution.eq_libration {S : SimplePendulum} {θ : Time → EuclideanSpace
     fin_cases i
     simp
   · rw [hv0, S.libration_velocity_at_zero hθ₀]
+
+/-!
+
+## D. The period
+
+-/
+
+/-!
+
+### D.1. The phase over a period
+
+-/
+
+/-- The argument of the Jacobi amplitude advances by `4 K(m)` during the time `periodFormula`. -/
+lemma ω_mul_periodFormula (θ₀ : ℝ) :
+    S.ω * S.periodFormula θ₀ = 4 * completeEllipticK (sin (θ₀ / 2) ^ 2) := by
+  have h : √(S.g / S.ℓ) * √(S.ℓ / S.g) = 1 := by
+    rw [← sqrt_mul (div_pos S.g_pos S.ℓ_pos).le, div_mul_div_cancel₀ S.ℓ_pos.ne',
+      div_self S.g_pos.ne', sqrt_one]
+  rw [periodFormula, show S.ω = √(S.g / S.ℓ) from rfl]
+  linear_combination 4 * completeEllipticK (sin (θ₀ / 2) ^ 2) * h
+
+/-- The phase advances by `π` in half a period. -/
+lemma librationPhase_add_half_periodFormula (hθ₀ : |θ₀| < π) (τ : ℝ) :
+    S.librationPhase θ₀ (τ + S.periodFormula θ₀ / 2) = S.librationPhase θ₀ τ + π := by
+  rw [librationPhase, librationPhase,
+    ← jacobiAm_add_two_mul_completeEllipticK (sin_half_sq_lt_one hθ₀)]
+  congr 1
+  linear_combination S.ω_mul_periodFormula θ₀ / 2
+
+/-- The phase advances by a full turn in one period. -/
+lemma librationPhase_add_periodFormula (hθ₀ : |θ₀| < π) (τ : ℝ) :
+    S.librationPhase θ₀ (τ + S.periodFormula θ₀) = S.librationPhase θ₀ τ + 2 * π := by
+  rw [show τ + S.periodFormula θ₀ = τ + S.periodFormula θ₀ / 2 + S.periodFormula θ₀ / 2 by ring,
+    S.librationPhase_add_half_periodFormula hθ₀, S.librationPhase_add_half_periodFormula hθ₀]
+  ring
+
+/-!
+
+### D.2. The return to the initial angle
+
+-/
+
+/-- After half a period the pendulum is at the opposite angle. -/
+lemma librationAngle_add_half_periodFormula (hθ₀ : |θ₀| < π) (τ : ℝ) :
+    S.librationAngle θ₀ (τ + S.periodFormula θ₀ / 2) = -S.librationAngle θ₀ τ := by
+  rw [librationAngle, librationAngle, S.librationPhase_add_half_periodFormula hθ₀, sin_add_pi,
+    mul_neg, arcsin_neg, mul_neg]
+
+/-- The libration of amplitude `θ₀` is periodic with the period `periodFormula θ₀`. -/
+lemma libration_periodic (hθ₀ : |θ₀| < π) :
+    Function.Periodic (S.libration θ₀) (S.periodFormula θ₀ : Time) := fun t => by
+  simp only [libration, librationAngle, Time.add_val,
+    S.librationPhase_add_periodFormula hθ₀, sin_add_two_pi]
+
+/-- The pendulum does not return to its initial angle before the time `periodFormula θ₀`. -/
+lemma librationAngle_ne_of_lt_periodFormula (hθ₀ : |θ₀| < π) (hne : θ₀ ≠ 0) {τ : ℝ} (h0 : 0 < τ)
+    (hτ : τ < S.periodFormula θ₀) : S.librationAngle θ₀ τ ≠ θ₀ := by
+  intro h
+  have hb := abs_lt.mp hθ₀
+  have hs : sin (θ₀ / 2) ≠ 0 := fun hs => hne (by
+    linarith [(sin_eq_zero_iff_of_lt_of_lt (by linarith) (by linarith)).1 hs])
+  have hu := abs_lt.mp (abs_sin_half_mul_sin_lt_one hθ₀ (S.librationPhase θ₀ τ))
+  have h1 : sin (S.librationPhase θ₀ τ) = 1 := by
+    have h2 : arcsin (sin (θ₀ / 2) * sin (S.librationPhase θ₀ τ)) = θ₀ / 2 := by
+      rw [librationAngle] at h
+      linarith
+    have h3 := congrArg sin h2
+    rw [sin_arcsin hu.1.le hu.2.le] at h3
+    exact mul_left_cancel₀ hs (h3.trans (mul_one _).symm)
+  obtain ⟨n, hn⟩ := sin_eq_one_iff.1 h1
+  have hl := S.strictMono_librationPhase hθ₀ h0
+  have hr := S.strictMono_librationPhase hθ₀ hτ
+  have hT := S.librationPhase_add_periodFormula hθ₀ 0
+  rw [zero_add, S.librationPhase_zero hθ₀] at hT
+  rw [S.librationPhase_zero hθ₀, ← hn] at hl
+  rw [hT, ← hn] at hr
+  have hn0 : (0 : ℝ) < n := by nlinarith [pi_pos]
+  have hn1 : (n : ℝ) < 1 := by nlinarith [pi_pos]
+  norm_cast at hn0 hn1
+  omega
+
+/-!
+
+### D.3. The period of a pendulum released from rest
+
+-/
+
+/-- The period of the simple pendulum: every solution released from rest at an angle `θ₀` other
+  than the equilibrium, with `|θ₀| < π`, is periodic, and its least positive period is
+  `periodFormula θ₀ = 4 √(ℓ/g) K(sin² (θ₀/2))`. -/
+lemma IsSolution.isLeast_period {S : SimplePendulum} {θ : Time → EuclideanSpace ℝ (Fin 1)}
+    (h : S.IsSolution θ) (hx0 : θ 0 0 = θ₀) (hv0 : ∂ₜ θ 0 = 0) (hθ₀ : |θ₀| < π) (hne : θ₀ ≠ 0) :
+    IsLeast {T : ℝ | 0 < T ∧ Function.Periodic θ (T : Time)} (S.periodFormula θ₀) := by
+  rw [h.eq_libration hx0 hv0 hθ₀]
+  refine ⟨⟨S.periodFormula_pos (sin_half_sq_lt_one hθ₀), S.libration_periodic hθ₀⟩,
+    fun T ⟨hT0, hT⟩ => ?_⟩
+  by_contra! hlt
+  refine S.librationAngle_ne_of_lt_periodFormula hθ₀ hne hT0 hlt ?_
+  have h1 := congrArg (fun x : EuclideanSpace ℝ (Fin 1) => x 0) (hT 0)
+  simpa [S.librationAngle_zero hθ₀] using h1
 
 end SimplePendulum
 

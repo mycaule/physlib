@@ -61,8 +61,8 @@ The period of a libration of amplitude θ₀ is 4√(ℓ/g) K(sin²(θ₀/2)) {6
 with the amplitude on [0, π), and is bounded below by the small-angle period and above by the
 small-angle period divided by cos(θ₀/2). [17] For |θ₀| < π the solution released from rest at θ₀
 exists for all time, and its angle is 2 arcsin(sin(θ₀/2) sin φ), where φ is a Jacobi amplitude of an
-affine function of the time. [18] The period formula is the period of the solution released from rest
-at amplitude θ₀, for amplitudes strictly between zero and the inverted position. [TODO]
+affine function of the time. [18] The period formula is the least positive period of that
+solution, for amplitudes strictly between zero and the inverted position. [19]
 
 ## Lean References
 
@@ -119,6 +119,8 @@ at amplitude θ₀, for amplitudes strictly between zero and the inverted positi
 18. Physlib/ClassicalMechanics/Pendulum/SimplePendulum/Libration.lean — `SimplePendulum.librationPhase`,
    `SimplePendulum.libration`, `SimplePendulum.isSolution_libration`,
    `SimplePendulum.IsSolution.eq_libration`
+19. Physlib/ClassicalMechanics/Pendulum/SimplePendulum/Libration.lean —
+   `SimplePendulum.libration_periodic`, `SimplePendulum.IsSolution.isLeast_period`
 
 ## References
 
