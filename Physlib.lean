@@ -246,6 +246,7 @@ public import Physlib.Mathematics.Modules.CrossProductMatrix
 public import Physlib.Mathematics.PositiveReal
 public import Physlib.Mathematics.Projection.Compress
 public import Physlib.Mathematics.SpecialFunctions.EllipticIntegral
+public import Physlib.Mathematics.SpecialFunctions.JacobiAmplitude
 public import Physlib.Mathematics.SpecialFunctions.PhysHermite
 public import Physlib.Mathematics.Tensors.Color
 public import Physlib.Mathematics.Tensors.Species
